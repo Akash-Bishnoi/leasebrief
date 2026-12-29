@@ -12,3 +12,7 @@ python -m leasebrief --json examples/office.txt
 ```
 
 Keep user-supplied values out of reports and error messages. If a field adds a new output category, document what it means and how a support technician can check it. Changes should work offline with the Python standard library.
+
+## Releases
+
+After the Windows and Linux checks pass, maintainers can publish a GitHub release from the reviewed commit. The tag must be `v` followed by the version in `pyproject.toml`. The release workflow tests the code, builds the wheel and source archive, checks their metadata and runs the installed command outside the checkout. A separate job attaches the files to that release. The workflow does not publish to a package registry.

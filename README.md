@@ -6,7 +6,7 @@ A laptop can have a working Wi-Fi connection and a wired adapter with only a lin
 
 ## Try it
 
-From a checkout or an extracted source archive, run the included fictional example on any platform.
+Download the source ZIP from [GitHub Releases](https://github.com/Akash-Bishnoi/leasebrief/releases) and extract it, or clone the repository. From the project folder, run the included fictional example on any platform.
 
 ```console
 python -m leasebrief examples/office.txt
