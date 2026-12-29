@@ -1,0 +1,29 @@
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : EXAMPLE-PC
+   Primary Dns Suffix  . . . . . . . : office.example
+
+Ethernet adapter Work:
+
+   Connection-specific DNS Suffix  . : office.example
+   Description . . . . . . . . . . . : Example device
+   Physical Address. . . . . . . . . : 02-00-00-00-00-01
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration IPv4 Address. . : 169.254.20.5(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.0.0
+   Default Gateway . . . . . . . . . :
+
+Wireless LAN adapter Wi-Fi:
+
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Link-local IPv6 Address . . . . . : fe80::b%6(Preferred)
+   IPv4 Address. . . . . . . . . . . : 192.0.2.45(Preferred)
+   Default Gateway . . . . . . . . . : fe80::1%6
+                                       192.0.2.1
+   DNS Servers . . . . . . . . . . . : 2001:db8::53
+                                       192.0.2.53
+
+Ethernet adapter Spare:
+
+   Media State . . . . . . . . . . . : Media disconnected
+   DHCP Enabled. . . . . . . . . . . : Yes

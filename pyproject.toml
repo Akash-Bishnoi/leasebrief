@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leasebrief"
+version = "0.1.0"
+description = "Turn English ipconfig output into an offline summary for support tickets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["windows", "ipconfig", "helpdesk", "dhcp"]
+
+[project.scripts]
+leasebrief = "leasebrief:main"
+
+[tool.setuptools]
+py-modules = ["leasebrief"]
+
+[tool.ruff]
+line-length = 95
+
+[project.urls]
+Repository = "https://github.com/Akash-Bishnoi/leasebrief"
+Issues = "https://github.com/Akash-Bishnoi/leasebrief/issues"
