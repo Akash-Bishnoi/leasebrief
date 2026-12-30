@@ -2,12 +2,14 @@
 const byId = id => document.getElementById(id);
 const input = byId("capture");
 const fileInput = byId("file");
+const adapters = byId("adapters");
 const views = document.querySelectorAll("[data-view]");
 const lead = byId("lead");
 const note = byId("input-note").querySelector("span");
 const instructions = lead.textContent;
 const privacyNote = note.textContent;
 const encoder = new TextEncoder();
+let allReports = [];
 let reports = [];
 let view = "review";
 let isExample = false;
@@ -85,8 +87,26 @@ function showView(next) {
 }
 
 function setReports(next, demo = false) {
-  reports = next;
+  allReports = next;
   isExample = demo;
+  adapters.replaceChildren();
+  adapters.hidden = next.length <= 1;
+  if (!adapters.hidden) {
+    const options = document.createDocumentFragment();
+    options.append(new Option("All " + next.length + " adapters", "all"));
+    for (const item of next) {
+      options.append(new Option("Adapter " + item.adapter, String(item.adapter)));
+    }
+    adapters.append(options);
+    adapters.value = "all";
+  }
+  selectReports("review");
+}
+
+function selectReports(nextView) {
+  const selection = adapters.value;
+  reports = adapters.hidden || selection === "all"
+    ? allReports : allReports.filter(item => String(item.adapter) === selection);
   const overview = byId("overview");
   overview.replaceChildren();
   overview.classList.toggle("compact", reports.length <= 3);
@@ -97,8 +117,10 @@ function setReports(next, demo = false) {
   }
   overview.append(...reports.slice(0, 50).map(adapterCard));
   overview.scrollTop = 0;
-  showView("review");
+  showView(nextView);
 }
+
+adapters.addEventListener("change", () => selectReports(view));
 
 function updateInput() {
   const hasText = input.value.trim().length > 0;

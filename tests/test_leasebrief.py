@@ -231,6 +231,25 @@ class SummaryTests(unittest.TestCase):
 
 
 class CommandTests(unittest.TestCase):
+    def test_select_one_adapter_preserves_its_capture_number(self):
+        selected = summarize(DEMO)[1:2]
+        result = cli("--adapter", "2", "examples/office.txt")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.decode().splitlines(), as_text(selected).splitlines())
+        result = cli("--json", "--adapter", "2", data=DEMO.encode("utf-16"))
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout), selected)
+
+    def test_invalid_adapter_never_falls_back_to_the_full_report(self):
+        for number in ("0", "-1", "4", "1.5", "PRIVATE", "9" * 5000):
+            with self.subTest(number=number[:10]):
+                result = cli("--adapter", number, data=DEMO.encode())
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, b"")
+                self.assertNotIn(b"PRIVATE", result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+                self.assertIn(b"adapter", result.stderr.lower())
+
     def test_pipe_encodings(self):
         for enc in ("utf-8", "utf-8-sig", "utf-16"):
             with self.subTest(enc=enc):

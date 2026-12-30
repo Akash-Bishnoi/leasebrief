@@ -182,6 +182,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", nargs="?", type=Path, help="saved capture (default: stdin)")
     parser.add_argument("--json", action="store_true", help="write a JSON array")
+    parser.add_argument(
+        "--adapter", metavar="N", help="include only adapter N in capture order"
+    )
     args = parser.parse_args()
     try:
         if args.file is None:
@@ -190,6 +193,12 @@ def main() -> int:
             with args.file.open("rb") as source:
                 data = source.read(MAX_BYTES + 1)
         reports = summarize(_decode(data))
+        if args.adapter is not None:
+            reports = [row for row in reports if str(row["adapter"]) == args.adapter]
+            if not reports:
+                raise ValueError(
+                    "Choose an adapter number listed in this capture, starting at 1."
+                )
     except OSError:
         print("Cannot read input. Check the file or pipe.", file=sys.stderr)
         return 2

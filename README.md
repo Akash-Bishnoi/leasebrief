@@ -9,7 +9,9 @@ A laptop can have a working Wi-Fi connection and a wired adapter with only a lin
 1. Download [leasebrief-offline.html](https://github.com/Akash-Bishnoi/leasebrief/releases/latest/download/leasebrief-offline.html) from the [latest release](https://github.com/Akash-Bishnoi/leasebrief/releases/latest). Open the saved file in a current desktop browser with JavaScript enabled. It needs no installation or internet connection.
 2. Choose **Preview an example** to try a fictional capture. Choose **Use my own capture** to clear the example.
 3. Run `ipconfig /all` in PowerShell. Paste the output, then select **Create summary**. You can also open a local text file to process it directly.
-4. Check the **Text** or **JSON** view before copying or saving the report. Processing clears the input field, including on error. It leaves the original file and clipboard alone.
+4. For a ticket about one connection, select its adapter number from the menu next to **Save**. Check the **Text** or **JSON** view before copying or saving the report.
+
+Processing clears the input field, including on error. It leaves the original file and clipboard alone.
 
 ![Fictional example with a link-local address on adapter 1, a gateway and DNS on adapter 2 and a disconnected adapter 3](docs/example.png)
 
@@ -40,11 +42,22 @@ On Windows, open PowerShell in the project folder. Pipe the capture directly to 
 ipconfig /all | py -m leasebrief
 ```
 
-To install the command in a Python environment, run `python -m pip install .` in the project folder. You can then call `leasebrief` from other directories. Add `--json` for scripts, or give a local file instead of a pipe.
+To install the command in a Python environment, run `python -m pip install .` in the project folder. You can also download the wheel from [GitHub Releases](https://github.com/Akash-Bishnoi/leasebrief/releases/latest) and install it locally with `py -m pip install .\leasebrief-0.3.0-py3-none-any.whl`.
+
+Once installed, you can call `leasebrief` from other directories. Add `--json` for scripts, or give a local file instead of a pipe.
 
 ```powershell
 ipconfig /all | leasebrief --json
 leasebrief .\capture.txt
+```
+
+### Include one adapter
+
+For a Wi-Fi ticket, you may want to omit the details of other connections. If Wi-Fi is the second adapter in the capture, use `--adapter 2`. The report keeps the number 2. JSON still returns an array. A number outside the capture gives an error and no report.
+
+```powershell
+ipconfig /all | leasebrief --adapter 2
+leasebrief --json --adapter 2 .\capture.txt
 ```
 
 ## Read the results

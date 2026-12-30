@@ -16,7 +16,7 @@
 [hidden] { display: none !important; }
 body, h1, h2, h3, p, pre, dl, dd { margin: 0; }
 body { min-width: 280px; }
-button, textarea { font: inherit; color: inherit; }
+button, textarea, select { font: inherit; color: inherit; }
 button {
   background: none; border: 1px solid transparent; border-radius: 9px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -119,7 +119,12 @@ textarea::placeholder { color: #aec3c7; opacity: 1; }
 .hint { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; background: #fff5e3; color: #794509; font-size: .81rem; line-height: 1.45; border-radius: 8px; margin-top: 12px; }
 .hint svg { height: 16px; width: 16px; margin-top: 1px; }
 #raw-report { padding: 21px 23px; background: #f9fbfb; font-size: .84rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.output-actions { justify-content: flex-end; padding: 15px 23px; border-top: 1px solid var(--line); gap: 10px; }
+.output-actions { justify-content: flex-end; flex-wrap: wrap; padding: 15px 23px; border-top: 1px solid var(--line); gap: 10px; }
+#adapters {
+  margin-right: auto; max-width: 100%; min-height: 42px; padding: 7px 9px;
+  color: var(--green); background: white; border: 1px solid #ccd8d6; border-radius: 9px;
+  font-size: .86rem; font-weight: 600; cursor: pointer;
+}
 .bottom { gap: 16px; margin: 12px 2px 26px; }
 .bottom button { font-weight: 500; color: var(--muted); font-size: inherit; }
 #announce { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90%; border-radius: 10px; background: #142f34; color: white; font-size: .89rem; box-shadow: 0 5px 30px #12362f30; }
@@ -137,6 +142,9 @@ dialog pre { font-size: .75rem; white-space: pre-wrap; margin-top: 14px; }
   .workbench { gap: 16px; }
   .record dl { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
   .panel-head, #entry, #overview, .output-actions, #raw-report { padding-inline: 19px; }
+}
+@media (min-width: 811px) and (max-width: 1040px), (max-width: 520px) {
+  #adapters { width: 100%; }
 }
 @media (max-width: 810px) {
   .wrap { width: min(620px, 100% - 36px); }

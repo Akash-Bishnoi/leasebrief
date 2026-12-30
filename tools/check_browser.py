@@ -165,6 +165,38 @@ class BrowserTests(unittest.TestCase):
         self.page.keyboard.press("Escape")
         expect(self.page.get_by_role("dialog")).to_be_hidden()
 
+    def test_scope_applies_to_review_preview_clipboard_and_download(self):
+        self.page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+          value: {writeText: async text => { window.copied = text; }}
+        })""")
+        self.input.fill(EXAMPLE + CAPTURE)
+        self.page.locator("#summarize").click()
+        scope = self.page.get_by_label("Adapters to include")
+        scope.select_option(label="Adapter 2")
+        self.assert_cleared()
+        expect(self.page.locator(".record")).to_have_count(1)
+        expect(self.page.locator("#overview")).to_contain_text("Adapter 2")
+        selected = summarize(EXAMPLE)[1:2]
+        self.page.locator("#copy-report").click()
+        self.assertEqual(self.page.evaluate("window.copied"), as_text(selected))
+        self.page.locator('[data-view="json"]').click()
+        self.assertEqual(json.loads(self.page.locator("#raw-report").text_content()), selected)
+        self.check_save("leasebrief.json", json.dumps(selected, indent=2))
+        scope.select_option(label="Adapter 3")
+        self.assertEqual(
+            json.loads(self.page.locator("#raw-report").text_content()), summarize(EXAMPLE)[2:]
+        )
+        scope.select_option(label="All 4 adapters")
+        self.assertEqual(
+            json.loads(self.page.locator("#raw-report").text_content()),
+            summarize(EXAMPLE + CAPTURE),
+        )
+        self.page.locator("#new").click()
+        expect(scope).to_be_hidden()
+        self.open_file(CAPTURE.encode())
+        expect(scope).to_be_hidden()
+        expect(self.page.locator("#overview")).to_contain_text("Adapter 1")
+
     def test_narrow_screens_and_complete_large_export(self):
         for width in (320, 390, 810, 900, 1366):
             self.page.set_viewport_size({"width": width, "height": 740})
@@ -182,6 +214,11 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(
             json.loads(self.page.locator("#raw-report").text_content()),
             summarize(CAPTURE * 55),
+        )
+        self.page.get_by_label("Adapters to include").select_option(label="Adapter 55")
+        self.assertEqual(
+            json.loads(self.page.locator("#raw-report").text_content()),
+            summarize(CAPTURE * 55)[-1:],
         )
 
 

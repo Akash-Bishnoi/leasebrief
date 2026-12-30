@@ -121,6 +121,7 @@
         <div id="overview" role="region" aria-label="Adapter details" tabindex="0" hidden></div>
         <pre id="raw-report" tabindex="0" role="region" aria-label="Export preview" hidden></pre>
         <div class="output-actions" id="output-actions" hidden>
+          <select id="adapters" aria-label="Adapters to include" autocomplete="off" hidden></select>
           <button id="save" class="secondary"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Save text</span></button>
           <button id="copy-report" class="primary"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy text</span></button>
         </div>
@@ -141,13 +142,14 @@
     <div class="content">
       <div id="instructions">
         <p>On Windows, open PowerShell and run <code>ipconfig /all</code>. Paste the output in the capture box and select <b>Create summary</b> or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Open a saved text file to process it directly. Processing clears the input field even if the output cannot be read.</p>
-        <p>Adapter numbers follow capture order and can change. Check the original privately to identify a device. Review the <b>Text</b> or <b>JSON</b> view before copying or saving.</p>
+        <p>To share just one adapter, choose its number from the menu next to <b>Save</b>. This updates the review, text and JSON together. Adapter numbers follow capture order and can change. Check the original privately to identify a device.</p>
         <h3>Reading the report</h3>
         <p><b>Link-local</b> means the address is for a local link. If you need IPv4 beyond it and DHCP is enabled, check the lease. Some VPNs and secondary interfaces intentionally have no default gateway.</p>
+        <p>For a <b>tentative</b> address, Windows is still checking for conflicts. An <b>invalid</b> address cannot be used. A <b>deprecated</b> address can still serve existing connections.</p>
         <p><b>Unlisted</b> means the field was absent, <b>empty</b> means it was blank, and <b>unparsed</b> means its value couldn't be classified. A listed address family alone cannot confirm connectivity.</p>
       </div>
       <h3 id="privacy-title">Privacy &amp; limits</h3>
-      <p>The report omits device names, domain names, adapter names, MAC addresses and IP addresses. It still reveals the number of adapters and some configuration details. Review it before sharing.</p>
+      <p>The report omits device names, domain names, adapter names, MAC addresses and IP addresses. It still reveals adapter numbers and some configuration details. Review it before sharing.</p>
       <p>This file runs locally and makes no network requests. It doesn't save a capture. Your original file, clipboard, browser extensions and clipboard history are outside its control. Only paste data you are allowed to process on this device.</p>
       <p>Use English Windows output with the original line breaks and indentation. Files up to 1 MiB in UTF-8 or UTF-16 with a byte order mark are supported.</p>
       <details><summary>MIT license</summary><pre>@@LICENSE@@</pre></details>

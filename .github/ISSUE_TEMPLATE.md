@@ -2,7 +2,9 @@
 
 ### What did Leasebrief report?
 
-### Which Windows and Python versions did you use?
+### Which version of Leasebrief did you use?
+
+Include the Windows version and either the browser or Python version. If this affected an export, mention the selected adapter number and the file format.
 
 ### Minimal example with invented data
 
