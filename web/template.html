@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src '@@STYLE_HASH@@'; script-src '@@SCRIPT_HASH@@'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Leasebrief · Offline network summary</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 5 6 6-6 6m8 1h8"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.3.7-1.5 1.1-1.5 2.1M12 17h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2M3 18l3-7h16l-3 8H5a2 2 0 0 1-2-1Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-adapter" viewBox="0 0 24 24"><path d="M5 3h14v11h-3v3H8v-3H5ZM9 7v3m3-3v3m3-3v3m-3 7v4"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="name">
+        <svg class="logo" aria-hidden="true" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="10" fill="#075e55"/>
+          <path d="M10 10v13a3 3 0 0 0 3 3h12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="10" cy="10" r="3" fill="#8eecc7"/>
+          <path d="M16 10h10M16 16h10M16 21h6" fill="none" stroke="#d8fff2" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        Leasebrief <span class="version">v@@VERSION@@</span>
+      </div>
+      <div class="top-actions">
+        <span class="offline"><span></span>Offline</span>
+        <button id="help" class="plain"><svg aria-hidden="true"><use href="#i-help"/></svg>Help</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Network support summary</h1>
+    <p class="intro">Turn English Windows <code>ipconfig /all</code> output into a ticket without sharing names or addresses.</p>
+    <noscript>Enable JavaScript to use this offline file. No internet connection is needed.</noscript>
+    <div class="workbench">
+      <section class="panel source" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">Windows capture</h2>
+          <button class="secondary small" id="open-file">
+            <svg aria-hidden="true"><use href="#i-folder"/></svg>Open file
+          </button>
+          <input hidden id="file" type="file" accept=".txt,.log,text/plain">
+        </div>
+        <div id="entry">
+          <p class="lead" id="lead">Run this command in PowerShell, then paste the output.</p>
+          <div class="terminal">
+            <div class="command">
+              <svg aria-hidden="true"><use href="#i-terminal"/></svg>
+              <code>ipconfig /all</code>
+              <button id="copy-command" class="icon-button" aria-label="Copy command" title="Copy command">
+                <svg aria-hidden="true"><use href="#i-copy"/></svg>
+              </button>
+            </div>
+            <textarea id="capture" aria-label="Windows ipconfig output" aria-describedby="input-note"
+              placeholder="Paste output here…" autocomplete="off" autocorrect="off"
+              autocapitalize="off" spellcheck="false" data-gramm="false" translate="no"></textarea>
+            <div class="terminal-foot">
+              <span id="input-size">Up to 1 MiB</span>
+              <button class="plain" id="erase" hidden>Clear</button>
+            </div>
+          </div>
+          <p id="input-note"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Processing clears the input, even on error.</span></p>
+          <p id="error" role="alert" hidden></p>
+          <div class="input-actions">
+            <button id="example" class="plain">Use example</button>
+            <button id="summarize" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Create summary<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button id="try-own" class="primary" hidden>Use my own capture<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+        <div id="cleared" hidden>
+          <div class="success-icon"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
+          <h3>Capture cleared</h3>
+          <p>The input field is empty. Review the summary before sharing it with support.</p>
+          <button class="secondary" id="new">New capture</button>
+        </div>
+      </section>
+
+      <section class="panel result" aria-labelledby="result-title">
+        <div class="panel-head">
+          <div class="result-heading">
+            <h2 id="result-title" tabindex="-1">Ticket summary</h2>
+            <span id="sample-tag" class="tag" hidden>Example</span>
+          </div>
+          <div class="switch" role="group" aria-label="Report view" id="view-switch" hidden>
+            <button data-view="review" aria-pressed="true">Review</button>
+            <button data-view="text" aria-pressed="false">Text</button>
+            <button data-view="json" aria-pressed="false">JSON</button>
+          </div>
+        </div>
+        <div id="waiting">
+          <svg aria-hidden="true" class="illustration" viewBox="0 0 230 156" fill="none">
+            <path d="M17 84H71M163 55h45M154 113h42M38 53h42" stroke="#99bcb7" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <circle cx="18" cy="84" r="4" fill="#b9d8d2"/>
+            <circle cx="208" cy="55" r="4" fill="#b9d8d2"/>
+            <circle cx="196" cy="113" r="4" fill="#b9d8d2"/>
+            <circle cx="38" cy="53" r="4" fill="#b9d8d2"/>
+            <rect x="53" y="33" width="96" height="104" rx="10" fill="#e3efeb" transform="rotate(-9 53 33)"/>
+            <rect x="71" y="16" width="96" height="119" rx="10" fill="white" stroke="#77a9a0" stroke-width="1.7"/>
+            <path d="M89 37h36M89 55h58M89 67h43M89 79h58M89 100h23" stroke="#b6d0ca" stroke-width="5" stroke-linecap="round"/>
+            <path d="M89 37h36" stroke="#207567" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="153" cy="113" r="24" fill="#087463" stroke="white" stroke-width="4"/>
+            <path d="m144 112 6 6 12-12" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3 id="waiting-title">Your summary will appear here</h3>
+          <p>See address types, DHCP settings and suggested checks for each adapter.</p>
+          <button id="preview" class="secondary">Preview an example<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div id="overview" role="region" aria-label="Adapter details" tabindex="0" hidden></div>
+        <pre id="raw-report" tabindex="0" role="region" aria-label="Export preview" hidden></pre>
+        <div class="output-actions" id="output-actions" hidden>
+          <button id="save" class="secondary"><svg aria-hidden="true"><use href="#i-save"/></svg><span>Save text</span></button>
+          <button id="copy-report" class="primary"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy text</span></button>
+        </div>
+      </section>
+    </div>
+    <div class="bottom">
+      <span><svg aria-hidden="true"><use href="#i-lock"/></svg>Processed on this device. No uploads or tracking.</span>
+      <button class="plain" id="privacy">Privacy &amp; limits</button>
+    </div>
+  </main>
+  <div id="announce" role="status" aria-live="polite"></div>
+
+  <dialog id="details" aria-labelledby="help-title">
+    <div class="panel-head">
+      <h2 id="help-title">Using Leasebrief</h2>
+      <button class="icon-button" id="close" aria-label="Close"><svg aria-hidden="true"><use href="#i-clear"/></svg></button>
+    </div>
+    <div class="content">
+      <div id="instructions">
+        <p>On Windows, open PowerShell and run <code>ipconfig /all</code>. Paste the output in the capture box and select <b>Create summary</b> or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Open a saved text file to process it directly. Processing clears the input field even if the output cannot be read.</p>
+        <p>Adapter numbers follow capture order and can change. Check the original privately to identify a device. Review the <b>Text</b> or <b>JSON</b> view before copying or saving.</p>
+        <h3>Reading the report</h3>
+        <p><b>Link-local</b> means the address is for a local link. If you need IPv4 beyond it and DHCP is enabled, check the lease. Some VPNs and secondary interfaces intentionally have no default gateway.</p>
+        <p><b>Unlisted</b> means the field was absent, <b>empty</b> means it was blank, and <b>unparsed</b> means its value couldn't be classified. A listed address family alone cannot confirm connectivity.</p>
+      </div>
+      <h3 id="privacy-title">Privacy &amp; limits</h3>
+      <p>The report omits device names, domain names, adapter names, MAC addresses and IP addresses. It still reveals the number of adapters and some configuration details. Review it before sharing.</p>
+      <p>This file runs locally and makes no network requests. It doesn't save a capture. Your original file, clipboard, browser extensions and clipboard history are outside its control. Only paste data you are allowed to process on this device.</p>
+      <p>Use English Windows output with the original line breaks and indentation. Files up to 1 MiB in UTF-8 or UTF-16 with a byte order mark are supported.</p>
+      <details><summary>MIT license</summary><pre>@@LICENSE@@</pre></details>
+    </div>
+  </dialog>
+  <script>@@SCRIPT@@</script>
+</body>
+</html>

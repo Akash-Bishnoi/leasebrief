@@ -11,6 +11,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
@@ -20,3 +22,9 @@ jobs:
       - name: Check installed command against Windows ipconfig
         if: runner.os == 'Windows'
         run: ipconfig /all | leasebrief
+      - name: Compare parsers and test the offline file in Chrome
+        if: runner.os == 'Linux' && matrix.python == '3.13'
+        run: |
+          python -m tools.check_offline
+          python -m pip install playwright==1.62.0
+          CHROME_BIN="$(command -v google-chrome)" python -m tools.check_browser -v

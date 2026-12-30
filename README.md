@@ -1,10 +1,21 @@
 # Leasebrief
 
-Turn English Windows `ipconfig /all` output into a short summary for a support ticket. Leasebrief runs offline with Python 3.10 or newer and has no runtime dependencies.
+Turn English Windows `ipconfig /all` output into a short summary for a support ticket. Leasebrief runs offline in a browser or from the command line.
 
-A laptop can have a working Wi-Fi connection and a wired adapter with only a link-local address. Leasebrief keeps the adapters separate, flags what to check and leaves out the machine name, adapter names, domains, hardware addresses and IP addresses.
+A laptop can have a working Wi-Fi connection and a wired adapter with only a link-local address. Leasebrief keeps the adapters separate, suggests what to check and leaves out machine names, adapter names, domains, hardware addresses and IP addresses.
 
-## Try it
+## Try it in a browser
+
+1. Download [leasebrief-offline.html](https://github.com/Akash-Bishnoi/leasebrief/releases/latest/download/leasebrief-offline.html) from the [latest release](https://github.com/Akash-Bishnoi/leasebrief/releases/latest). Open the saved file in a current desktop browser with JavaScript enabled. It needs no installation or internet connection.
+2. Choose **Preview an example** to try a fictional capture. Choose **Use my own capture** to clear the example.
+3. Run `ipconfig /all` in PowerShell. Paste the output, then select **Create summary**. You can also open a local text file to process it directly.
+4. Check the **Text** or **JSON** view before copying or saving the report. Processing clears the input field, including on error. It leaves the original file and clipboard alone.
+
+![Fictional example with a link-local address on adapter 1, a gateway and DNS on adapter 2 and a disconnected adapter 3](docs/example.png)
+
+## Use the command line
+
+The CLI uses Python 3.10 or newer and only the standard library. This option also works where browser policies restrict local HTML files.
 
 Download the source ZIP from [GitHub Releases](https://github.com/Akash-Bishnoi/leasebrief/releases) and extract it, or clone the repository. From the project folder, run the included fictional example on any platform.
 
@@ -64,10 +75,10 @@ The JSON output has the same structure. `checks` can contain `check_link`, `dupl
 
 ## Privacy and limits
 
-- The parser recognizes English [ipconfig](https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig) headings and fields. Preserve indentation and line breaks. The CLI accepts up to 1 MiB of input, including UTF-8 and UTF-16 with a byte order mark.
+- The parser recognizes English [ipconfig](https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig) headings and fields. Keep line breaks and relative indentation. The CLI and browser accept up to 1 MiB per capture. Use UTF-8, or UTF-16 with a byte order mark.
 - The report is built from fixed categories and adapter numbers. It still reveals network characteristics such as adapter count, address families and DHCP use. Review it before sharing.
-- Leasebrief does not collect telemetry, contact a server, change network settings or save the capture. Avoid posting raw captures, including in bug reports.
-- Run the tests with `python -m unittest discover -s tests -v`. See [contributing](CONTRIBUTING.md) for how to report a missed case.
+- Leasebrief does not collect telemetry, contact a server, change network settings or save the capture. Browser extensions, clipboard history and the original file are outside its control. Use the CLI with a pipe to keep raw input out of your clipboard. Avoid posting raw captures, including in bug reports.
+- Run the tests with `python -m unittest discover -s tests -v`. See [contributing](CONTRIBUTING.md) to build the offline file, compare the parsers or report a missed case.
 
 ## License
 

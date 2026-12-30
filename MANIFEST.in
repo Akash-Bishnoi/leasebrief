@@ -1,3 +1,6 @@
 include examples/office.txt
 include tests/test_leasebrief.py
 include CONTRIBUTING.md
+include docs/example.png
+include tools/*.py
+include web/*.html web/*.js web/*.css
