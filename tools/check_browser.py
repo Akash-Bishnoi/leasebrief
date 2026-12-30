@@ -76,6 +76,15 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(download.suggested_filename, filename)
         self.assertEqual(download.path().read_text(encoding="utf-8"), content + "\n")
 
+    def test_tentative_address_does_not_prompt_for_a_lease(self):
+        self.input.fill(CAPTURE.replace("(Preferred)", "(Tentative)"))
+        self.page.locator("#summarize").click()
+        self.assert_cleared()
+        overview = self.page.locator("#overview")
+        expect(overview).to_contain_text("Tentative")
+        expect(overview).not_to_contain_text("Check the lease")
+        expect(overview).not_to_contain_text("169.254")
+
     def test_paste_review_copy_and_save(self):
         self.page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
           value: {writeText: async text => { window.copied = text; }}

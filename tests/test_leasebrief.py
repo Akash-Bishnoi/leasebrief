@@ -117,6 +117,55 @@ class SummaryTests(unittest.TestCase):
         obj = summarize(record("IPv4 Address: 192.0.2.10 (Duplicate)"))[0]
         self.assertEqual(obj["checks"], ["duplicate"])
 
+    def test_windows_address_state_takes_priority_over_range(self):
+        for label, address in (
+            ("IPv4 Address", "192.0.2.10"),
+            ("Autoconfiguration IPv4 Address", "169.254.3.4"),
+            ("Temporary IPv6 Address", "2001:db8::10"),
+            ("Link-local IPv6 Address", "fe80::10%4"),
+        ):
+            for state in ("Tentative", "Deprecated", "Invalid", "Duplicate"):
+                with self.subTest(label=label, state=state):
+                    capture = record(
+                        "DHCP Enabled: Yes",
+                        f"{label}: {address}({state})",
+                        "Default Gateway:",
+                    )
+                    obj = summarize(capture)[0]
+                    family = "ipv6" if ":" in address else "ipv4"
+                    self.assertEqual(obj[family], [state.lower()])
+                    self.assertEqual(obj["checks"], [state.lower()])
+                    self.assertNotIn(address, as_text([obj]))
+
+    def test_mixed_address_states_keep_the_preferred_address_and_deduplicate_hints(self):
+        obj = summarize(
+            record(
+                "IPv4 Address: 192.0.2.2 (Preferred)",
+                "IPv4 Address: 192.0.2.3 (Tentative)",
+                "IPv6 Address: 2001:db8::1 (TENTATIVE)",
+                "Default Gateway:",
+            )
+        )[0]
+        self.assertEqual(obj["ipv4"], ["non-link-local", "tentative"])
+        self.assertEqual(obj["ipv6"], ["tentative"])
+        self.assertEqual(obj["checks"], ["tentative", "check_gateway"])
+
+    def test_states_require_a_valid_interface_address_and_known_label(self):
+        obj = summarize(
+            record(
+                "IPv4 Address: ::1(Invalid)",
+                "IPv6 Address: 2001:db8::2(Tentative PRIVATE)",
+                "Default Gateway: 192.0.2.1(Deprecated)",
+                "DNS Servers: 192.0.2.53(Tentative)",
+            )
+        )[0]
+        self.assertEqual(obj["ipv4"], ["unparsed"])
+        self.assertEqual(obj["ipv6"], ["non-link-local"])
+        self.assertEqual(obj["gateway"], ["IPv4"])
+        self.assertEqual(obj["dns"], ["IPv4"])
+        self.assertEqual(obj["checks"], [])
+        self.assertNotIn("PRIVATE", json.dumps(obj))
+
     def test_invalid_values_and_mismatched_families(self):
         obj = summarize(
             record(

@@ -55,8 +55,13 @@ Adapter numbers follow the order of the capture. Check the original privately to
 | --- | --- |
 | DHCP enabled and only link-local IPv4 | If IPv4 is needed, check the DHCP lease. An IPv6 connection might still work. |
 | Duplicate address | Check for another device using the same address before changing settings. |
+| Tentative address | Windows is checking for a conflict. Wait briefly and capture the output again. |
+| Invalid address | Check whether the adapter has a valid address of that family. |
+| Deprecated address | Existing connections can continue. Look for a preferred address for new connections. |
 | Empty gateway with a non-link-local address | Check whether this adapter needs a default route. Local-only networks and VPNs may work without one. |
 | Media disconnected | Check the cable or Wi-Fi connection if the adapter should be active. |
+
+For each IPv4 or IPv6 address, a [Windows address state](https://learn.microsoft.com/powershell/module/nettcpip/get-netipaddress#-addressstate) such as `(Tentative)` takes priority over its range. Preferred addresses and addresses without a state keep their range category. If several addresses are listed, you can see both a state and a range on one adapter.
 
 `unlisted` means no matching field was found. `empty` means a field was present but blank. `unparsed` means a value could not be classified. A gateway or DNS family such as IPv6 only indicates that the capture listed an address of that family. Connectivity, DNS resolution and lease expiry require separate checks.
 
@@ -71,7 +76,7 @@ for report in reports:
     print(report["adapter"], report["checks"])
 ```
 
-The JSON output has the same structure. `checks` can contain `check_link`, `duplicate`, `check_lease` or `check_gateway`. An empty list means no rule fired. The CLI exits with 0 for a parsed capture, even if there are suggested checks. Input errors exit with 2.
+The JSON output has the same structure. `checks` can contain `check_link`, `duplicate`, `invalid`, `tentative`, `deprecated`, `check_lease` or `check_gateway`. An empty list means no rule fired. The CLI exits with 0 for a parsed capture, even if there are suggested checks. Input errors exit with 2.
 
 ## Privacy and limits
 

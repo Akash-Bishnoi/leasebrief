@@ -43,6 +43,18 @@ def samples():
     )
     yield capture("DHCP Enabled: Yes", "IPv4 Address: 169.254.1.1", "IPv4 Address: 192.0.2.4")
     yield capture("IPv4 Address: 192.0.2.4(Duplicate)", "Media State: Media disconnected")
+    for state in ("Tentative", "Deprecated", "Invalid", "Duplicate", "Tentative PRIVATE"):
+        yield capture(
+            "DHCP Enabled: Yes", f"IPv4 Address: 169.254.3.4({state})", "Default Gateway:"
+        )
+        yield capture(
+            f"IPv6 Address: 2001:db8::2 ({state})",
+            f"Link-local IPv6 Address: fe80::1%5({state.upper()})",
+            "IPv4 Address: 192.0.2.1(Preferred)",
+            "Default Gateway:",
+        )
+        yield capture(f"IPv4 Address: 192.0.2.1({state})", "Media State: Media disconnected")
+        yield capture(f"IPv4 Address: ::1({state})", f"DNS Servers: 192.0.2.53({state})")
     yield capture(
         "DHCP Enabled: constructor", "DNS Servers: hidden.example", "__proto__: unknown"
     )

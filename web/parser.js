@@ -64,7 +64,9 @@ function observe(adapter, key, value) {
   } else if (address.family.toLowerCase() !== key) {
     adapter[key].add("unparsed");
   } else {
-    adapter[key].add(/^duplicate\)/i.test(status) ? "duplicate" : address.kind);
+    const suffix = status.toLowerCase();
+    const state = config.addressStates.find(name => suffix.startsWith(name + ")"));
+    adapter[key].add(state || address.kind);
   }
 }
 
@@ -80,7 +82,7 @@ function report(adapter, index) {
   if (result.media === "disconnected") {
     result.checks.push("check_link");
   } else {
-    if (hasKind("duplicate")) result.checks.push("duplicate");
+    result.checks.push(...config.addressStates.filter(hasKind));
     if (result.dhcp === "enabled" && result.ipv4.length === 1 && result.ipv4[0] === "link-local") {
       result.checks.push("check_lease");
     }

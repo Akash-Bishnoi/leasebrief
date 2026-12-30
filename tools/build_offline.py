@@ -8,7 +8,7 @@ from pathlib import Path
 
 import tomllib
 
-from leasebrief import DHCP, HINTS, LABELS, MAX_BYTES
+from leasebrief import ADDRESS_STATES, DHCP, HINTS, LABELS, MAX_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -22,6 +22,7 @@ def parser_script() -> str:
     config = {
         "labels": LABELS,
         "dhcp": DHCP,
+        "addressStates": ADDRESS_STATES,
         "hints": HINTS,
         "limit": MAX_BYTES,
         "example": read(ROOT / "examples/office.txt"),

@@ -22,9 +22,14 @@ LABELS = {
     "media state": "media",
 }
 DHCP = {"yes": "enabled", "no": "disabled"}
+# A non-preferred Windows address state takes priority over the address range.
+ADDRESS_STATES = ("duplicate", "invalid", "tentative", "deprecated")
 HINTS = {
     "check_link": "If you expected this adapter to be in use, check its cable or Wi-Fi connection.",
     "duplicate": "Windows flagged a duplicate address. Check for an address conflict.",
+    "invalid": "Windows marked an address invalid. Check for a valid address on this adapter.",
+    "tentative": "Windows is checking an address for conflicts. Check its state again shortly.",
+    "deprecated": "An address is deprecated. Check for a preferred address for new connections.",
     "check_lease": "Only link-local IPv4 is listed with DHCP enabled. Check the lease if you need IPv4.",
     "check_gateway": "The gateway field is empty. Check whether this adapter needs a default route.",
 }
@@ -59,12 +64,13 @@ class _Adapter:
             self.invalid.add(key)
             return
         values = getattr(self, key)
+        state, closed, _ = status.lower().partition(")")
         if key in ("dns", "gateway"):
             values.add(f"IPv{addr.version}")
         elif addr.version != int(key[-1]):
             self.invalid.add(key)
-        elif status.lower().startswith("duplicate)"):
-            values.add("duplicate")
+        elif closed and state in ADDRESS_STATES:
+            values.add(state)
         elif addr.is_unspecified:
             values.add("unspecified")
         elif addr.is_loopback:
@@ -87,14 +93,11 @@ class _Adapter:
         if self.disconnected:
             hints.append("check_link")
         else:
-            if "duplicate" in self.ipv4 | self.ipv6:
-                hints.append("duplicate")
+            kinds = self.ipv4 | self.ipv6
+            hints.extend(state for state in ADDRESS_STATES if state in kinds)
             if self.dhcp == "enabled" and self.categories("ipv4") == ["link-local"]:
                 hints.append("check_lease")
-            if (
-                self.categories("gateway") == ["empty"]
-                and "non-link-local" in self.ipv4 | self.ipv6
-            ):
+            if self.categories("gateway") == ["empty"] and "non-link-local" in kinds:
                 hints.append("check_gateway")
         return {
             "adapter": number,
