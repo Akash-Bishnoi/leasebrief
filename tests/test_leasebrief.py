@@ -135,6 +135,26 @@ class SummaryTests(unittest.TestCase):
         )[0]
         self.assertEqual(obj["dns"], ["IPv4"])
 
+    def test_dns_continuation_with_status_annotations(self):
+        obj = summarize(
+            record(
+                "DNS Servers: 192.0.2.53 (Unencrypted)",
+                "             fe80::53%10 (Unencrypted)",
+            )
+        )[0]
+        self.assertEqual(obj["dns"], ["IPv4", "IPv6"])
+        self.assertNotIn("Unencrypted", as_text([obj]))
+
+    def test_annotation_on_another_field_ends_the_dns_list(self):
+        obj = summarize(
+            record(
+                "DNS Servers: 2001:db8::53",
+                "Other field: 192.0.2.1 (Example)",
+                "             192.0.2.53 (Example)",
+            )
+        )[0]
+        self.assertEqual(obj["dns"], ["IPv6"])
+
     def test_loopback_and_unspecified(self):
         obj = summarize(record("IPv4 Address: 0.0.0.0", "IPv6 Address: ::1"))[0]
         self.assertEqual(obj["ipv4"], ["unspecified"])

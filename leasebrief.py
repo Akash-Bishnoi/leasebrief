@@ -136,7 +136,10 @@ def summarize(text: str) -> list[dict]:
         if key:
             current.observe(key, value.strip())
             continuation = key if key in ("dns", "gateway") else None
-        elif continuation and re.fullmatch(r"[0-9a-fA-F:.]+(?:%\d+)?", stripped):
+        elif continuation and re.fullmatch(
+            r"[0-9a-fA-F:.]+(?:%[0-9]+)?", stripped.partition("(")[0].rstrip()
+        ):
+            # Wrapped addresses can have the same status suffix as the first.
             current.observe(continuation, stripped)
         else:
             continuation = None
