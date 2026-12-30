@@ -71,4 +71,4 @@ The JSON output has the same structure. `checks` can contain `check_link`, `dupl
 
 ## License
 
-[MIT](LICENSE). The initial implementation, tests and documentation were prepared with OpenAI Codex.
+[MIT](LICENSE) · AI-assisted.

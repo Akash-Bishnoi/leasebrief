@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from pathlib import Path
 
 MAX_BYTES = 1024 * 1024
-HEADER = re.compile(r"\badapter\s+\S", re.IGNORECASE)
+HEADER = re.compile(r"\badapter\s+\S", re.IGNORECASE | re.ASCII)
 LABELS = {
     "ipv4 address": "ipv4",
     "autoconfiguration ipv4 address": "ipv4",
@@ -110,27 +110,29 @@ def summarize(text: str) -> list[dict]:
     adapters = []
     current = None
     continuation = None
+    header_indent = 0
     for line in text.splitlines():
-        if (
-            line
-            and not line[0].isspace()
-            and line.rstrip().endswith(":")
-            and HEADER.search(line)
-        ):
+        stripped = line.strip()
+        if not stripped:
+            continuation = None
+            continue
+        indent = len(line) - len(line.lstrip())
+        label, sep, value = stripped.partition(":")
+        # A pasted capture may be indented as a whole. Look for "adapter" only
+        # before the first colon so a description cannot start another section.
+        if stripped.endswith(":") and HEADER.search(label):
+            header_indent = indent
             current = _Adapter()
             adapters.append(current)
             continuation = None
             continue
         if current is None:
             continue
-        stripped = line.strip()
-        if not stripped or not line[0].isspace():
+        if indent <= header_indent:
             continuation = None
-            if stripped:
-                current = None
+            current = None
             continue
-        label, sep, value = stripped.partition(":")
-        key = LABELS.get(label.rstrip(". ").lower()) if sep else None
+        key = LABELS.get(label.rstrip(". \t").lower()) if sep else None
         if key:
             current.observe(key, value.strip())
             continuation = key if key in ("dns", "gateway") else None

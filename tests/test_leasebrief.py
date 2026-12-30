@@ -26,6 +26,43 @@ def cli(*args, data=b""):
 
 
 class SummaryTests(unittest.TestCase):
+    def test_indented_ticket_with_two_adapters_and_a_prompt(self):
+        capture = (
+            "PS> ipconfig /all\r\n"
+            "   PPP adapter Example:\r\n"
+            "      DHCP Enabled....................: No\r\n"
+            "      IPv4 Address....................: 192.0.2.5(Preferred)\r\n"
+            "      Default Gateway.................:\r\n"
+            "\r\n"
+            "   Ethernet adapter Spare:\r\n"
+            "      Media State . . . . . . . . . . : Media disconnected\r\n"
+        )
+        vpn, spare = summarize(capture)
+        self.assertEqual(vpn["dhcp"], "disabled")
+        self.assertEqual(vpn["ipv4"], ["non-link-local"])
+        self.assertEqual(vpn["gateway"], ["empty"])
+        self.assertEqual(spare["checks"], ["check_link"])
+
+    def test_unknown_section_ends_indented_adapter(self):
+        pasted = (
+            "  Ethernet adapter Office:\n"
+            "     DHCP Enabled: Yes\n"
+            "  Unrelated section:\n"
+            "     DNS Servers: 192.0.2.1\n"
+        )
+        self.assertEqual(summarize(pasted)[0]["dns"], ["unlisted"])
+
+    def test_field_value_containing_adapter_does_not_start_an_adapter(self):
+        report = summarize(
+            record("Description: virtual adapter private:", "DHCP Enabled: Yes")
+        )
+        self.assertEqual(len(report), 1)
+        self.assertEqual(report[0]["dhcp"], "enabled")
+
+    def test_indented_demo_preserves_categories(self):
+        indented = "\n".join("\t" + line for line in DEMO.splitlines())
+        self.assertEqual(summarize(indented), summarize(DEMO))
+
     def test_separate_adapters_and_wrapped_lists(self):
         a, b, c = summarize(DEMO)
         self.assertEqual([a["adapter"], b["adapter"], c["adapter"]], [1, 2, 3])
